@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Wedding Invitation</title>
+  <meta name="claude:search" content="A scrolling wedding e-invitation for a South Indian wedding. Guests tap an olive envelope with a gold monogram, scratch hearts to reveal the date, see two venues, a three-day timeline, ritual cards and families, and send an RSVP. Cream, terracotta, gold and maroon with falling petals." />
+  <meta name="description" content="You're invited to our wedding" />
+  <meta property="og:title" content="You're invited to our wedding" />
+  <meta property="og:description" content="Tap to open your invitation" />
+  <meta property="og:image" content="images/share.jpg" />
+  <meta name="theme-color" content="#3f4a2c" />
+  <link rel="preload" href="fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="style.css" />
+  <script src="config.js"></script>
+</head>
+<body class="locked">
+
+  <!-- ============ ENVELOPE / TAP TO OPEN ============ -->
+  <div id="envelope" aria-label="Tap to open the invitation" role="button" tabindex="0">
+    <div class="env-flap env-flap-top"></div>
+    <div class="env-flap env-flap-left"></div>
+    <div class="env-flap env-flap-right"></div>
+    <div class="env-flap env-flap-bottom"></div>
+    <div class="env-monogram">
+      <span class="mono-a" id="monoA">A</span>
+      <span class="mono-amp">&amp;</span>
+      <span class="mono-b" id="monoB">M</span>
+    </div>
+    <div class="env-tap">Tap to open</div>
+  </div>
+
+  <canvas id="petals" aria-hidden="true"></canvas>
+  <audio id="bgm" loop preload="auto"></audio>
+  <button id="musicBtn" class="music-btn" aria-label="Toggle music" hidden>
+    <svg class="ic-on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="ic-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  </button>
+
+  <main id="site">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="corner c-tl"></div><div class="corner c-tr"></div>
+      <div class="corner c-bl"></div><div class="corner c-br"></div>
+      <div class="card hero-card reveal">
+        <span class="bracket b-tl"></span><span class="bracket b-tr"></span>
+        <span class="bracket b-bl"></span><span class="bracket b-br"></span>
+        <div class="hero-icon" id="heroIcon"></div>
+        <p class="blessing" id="blessing"></p>
+        <h1 class="name grad-text" id="brideName"></h1>
+        <p class="parents" id="brideParents"></p>
+        <div class="amp-row"><span></span><em class="grad-text">&amp;</em><span></span></div>
+        <h1 class="name grad-text" id="groomName"></h1>
+        <p class="parents" id="groomParents"></p>
+      </div>
+      <div class="scroll-cue">Scroll<span></span></div>
+    </section>
+
+    <!-- ============ SAVE THE DATE ============ -->
+    <section class="sec sec-light" id="date">
+      <p class="eyebrow reveal">Save the Date</p>
+      <h2 class="title reveal">Reveal Our<br>Big Day</h2>
+      <p class="hint reveal">Scratch the hearts to reveal</p>
+      <div class="hearts reveal">
+        <div class="heart-wrap"><div class="heart-val"><small>Day</small><b id="dDay"></b></div><canvas class="scratch"></canvas></div>
+        <div class="heart-wrap"><div class="heart-val"><small>Month</small><b id="dMonth"></b></div><canvas class="scratch"></canvas></div>
+        <div class="heart-wrap"><div class="heart-val"><small>Year</small><b id="dYear"></b></div><canvas class="scratch"></canvas></div>
+      </div>
+      <div class="countdown reveal" id="countdown">
+        <div><b id="cdD">00</b><small>Days</small></div><i>:</i>
+        <div><b id="cdH">00</b><small>Hrs</small></div><i>:</i>
+        <div><b id="cdM">00</b><small>Mins</small></div><i>:</i>
+        <div><b id="cdS">00</b><small>Secs</small></div>
+      </div>
+    </section>
+
+    <!-- ============ VENUE ============ -->
+    <section class="sec sec-blush" id="venue">
+      <p class="eyebrow reveal">Where We Gather</p>
+      <h2 class="title reveal">The Venue</h2>
+      <div class="divider reveal"><span>★</span></div>
+      <div class="venues" id="venueList"></div>
+    </section>
+
+    <!-- ============ TIMELINE ============ -->
+    <section class="sec sec-maroon" id="timeline">
+      <h2 class="title title-gold reveal">The Timeline</h2>
+      <div class="divider divider-gold reveal"><span>★</span></div>
+      <div class="tl" id="tl">
+        <div class="tl-line"></div>
+        <div class="tl-flower" id="tlFlower">
+          <svg viewBox="0 0 40 40"><g fill="#f5e4c0" stroke="#c9963e" stroke-width=".8">
+            <ellipse cx="20" cy="9" rx="4.5" ry="8"/><ellipse cx="20" cy="31" rx="4.5" ry="8"/>
+            <ellipse cx="9" cy="20" rx="8" ry="4.5"/><ellipse cx="31" cy="20" rx="8" ry="4.5"/>
+            <ellipse cx="12.2" cy="12.2" rx="4.5" ry="8" transform="rotate(-45 12.2 12.2)"/>
+            <ellipse cx="27.8" cy="27.8" rx="4.5" ry="8" transform="rotate(-45 27.8 27.8)"/>
+            <ellipse cx="27.8" cy="12.2" rx="4.5" ry="8" transform="rotate(45 27.8 12.2)"/>
+            <ellipse cx="12.2" cy="27.8" rx="4.5" ry="8" transform="rotate(45 12.2 27.8)"/></g>
+            <circle cx="20" cy="20" r="5" fill="#b85940" stroke="#e8c07a"/><circle cx="20" cy="20" r="2" fill="#e8c07a"/></svg>
+        </div>
+        <div id="tlDays"></div>
+      </div>
+    </section>
+
+    <!-- ============ RITUALS ============ -->
+    <section class="sec sec-light" id="rituals">
+      <p class="eyebrow reveal">Traditions We Cherish</p>
+      <h2 class="title reveal">The Rituals</h2>
+      <div class="divider reveal"><span>★</span></div>
+      <div id="ritualList"></div>
+    </section>
+
+    <!-- ============ FAMILIES ============ -->
+    <section class="sec sec-blush" id="families">
+      <p class="eyebrow reveal">With Love From</p>
+      <h2 class="title reveal">Our Families</h2>
+      <div class="divider reveal"><span>★</span></div>
+      <div class="fam-grid">
+        <div class="card fam-card reveal"><p class="fam-head">The Bride's Family</p><div class="fam-rule"></div><div id="brideFam"></div></div>
+        <div class="card fam-card reveal"><p class="fam-head">The Groom's Family</p><div class="fam-rule"></div><div id="groomFam"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ NOTE ============ -->
+    <section class="sec sec-light" id="note">
+      <p class="eyebrow reveal">A Note From the Couple</p>
+      <h2 class="title reveal">From Us<br>To You</h2>
+      <div class="divider reveal"><span>★</span></div>
+      <div class="card note-card reveal">
+        <span class="bracket b-tl"></span><span class="bracket b-tr"></span>
+        <span class="bracket b-bl"></span><span class="bracket b-br"></span>
+        <div id="noteText"></div>
+        <p class="note-sign grad-text" id="noteSign"></p>
+      </div>
+    </section>
+
+    <!-- ============ RSVP ============ -->
+    <section class="sec sec-light" id="rsvp">
+      <p class="eyebrow reveal">Join the Celebration</p>
+      <h2 class="title reveal">Celebrate<br>With Us</h2>
+      <p class="hint reveal">A few fun questions before the big day!</p>
+
+      <form id="rsvpForm" class="rsvp" novalidate>
+        <div class="card q reveal">
+          <h4>Guest Details</h4>
+          <label for="gName">Your name</label>
+          <input id="gName" name="name" type="text" placeholder="Full name" autocomplete="name" required />
+        </div>
+
+        <div class="card q reveal">
+          <h4>Will you join us?</h4>
+          <div class="pill-row" data-field="attending">
+            <button type="button" class="pill" data-value="Joyfully Accept">Joyfully Accept 🎉</button>
+            <button type="button" class="pill" data-value="Regrettably Decline">Regrettably Decline</button>
+          </div>
+        </div>
+
+        <div class="card q reveal" id="qGuests">
+          <h4>Number of Guests</h4>
+          <p class="sub">Including yourself</p>
+          <div class="select">
+            <select id="gCount" name="guests">
+              <option value="" disabled selected>Select count</option>
+              <option>1 (just me)</option><option>2</option><option>3</option><option>4</option><option>5 or more</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card q reveal">
+          <h4>Make a Guess</h4>
+          <p class="sub" id="pollQ"></p>
+          <div class="guess-row" data-field="guess">
+            <button type="button" class="guess" data-value="Bride"><span>B</span><small>Bride</small></button>
+            <button type="button" class="guess" data-value="Groom"><span>G</span><small>Groom</small></button>
+            <button type="button" class="guess" data-value="The Moms"><span>M</span><small>The Moms</small></button>
+          </div>
+          <p class="tiny">Revealed after the wedding 😉</p>
+        </div>
+
+        <div class="card q reveal">
+          <h4>Your Wedding Mood</h4>
+          <p class="sub">I'm coming for…</p>
+          <div class="mood-grid" data-field="mood">
+            <button type="button" class="mood" data-value="The Saapadu">The Saapadu 🍛</button>
+            <button type="button" class="mood" data-value="The Rituals">The Rituals 🪔</button>
+            <button type="button" class="mood" data-value="The Reception">The Reception 💃</button>
+            <button type="button" class="mood" data-value="All of It">All of It ✨</button>
+          </div>
+        </div>
+
+        <div class="card q reveal">
+          <h4>Words for Forever</h4>
+          <p class="sub">A wish, a memory, a blessing — optional but cherished.</p>
+          <textarea id="gMsg" name="message" rows="4" placeholder="Write something from the heart…"></textarea>
+        </div>
+
+        <p class="form-err" id="formErr" role="alert"></p>
+        <button type="submit" class="btn btn-wide reveal" id="sendBtn">Send Love</button>
+      </form>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="foot">
+      <p class="foot-names grad-text" id="footNames"></p>
+      <p class="foot-heart">♥</p>
+      <p class="foot-line">Thank you for being part of our story</p>
+    </footer>
+  </main>
+
+  <!-- ============ THANK YOU MODAL ============ -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <p class="modal-heart">♥</p>
+      <h3 class="title" style="font-size:3rem">Thank You!</h3>
+      <p id="modalMsg">We can't wait to celebrate with you!</p>
+      <button class="btn" id="modalClose" type="button">Close</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
