@@ -282,7 +282,10 @@
       // heart mask hides ~30% of the rectangle, so a lower threshold feels right
       if (clear / tot > 0.42) {
         done = true; c.classList.add("done");
-        if (++revealed === 3) burst(60);
+        if (++revealed === 3) {
+          burst(60);
+          setTimeout(() => { const w = $("#cdWrap"); w.classList.add("show"); w.setAttribute("aria-hidden", "false"); }, 500);
+        }
       }
     }
     c.addEventListener("pointerdown", (e) => { drawing = true; last = null; c.setPointerCapture(e.pointerId); scratch(e); });
