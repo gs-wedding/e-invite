@@ -156,7 +156,7 @@ window.INVITE = {
   /* ---------- RSVP ----------
      Paste your Google Apps Script web-app URL here (see README).
      Leave empty while testing: responses will only be logged in the browser. */
-  rsvpEndpoint: "",
+  rsvpEndpoint: "https://script.google.com/macros/s/AKfycbztMfFvE7I7fI33GY_hzOQJQuGe5__GEr2-DJKFbToO_8F6RUQA4jDa0vPrHWRkIzuj4Q/exec",
 
   // Days guests can pick in the RSVP (each becomes a Yes/No column in the sheet).
   // Keep the "key" values as they are: the Google Apps Script uses them.
