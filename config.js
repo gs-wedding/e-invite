@@ -29,6 +29,9 @@ window.INVITE = {
      Format: YYYY-MM-DDTHH:MM:SS+05:30  (India time)              */
   weddingDateTime: "2027-03-04T07:30:00+05:30",
 
+  // Line that appears with the countdown once all three hearts are scratched
+  countdownLine: "The start of a beautiful journey…",
+
   /* ---------- Venues ----------
      The first is the main venue. Add more for other events (each gets its own card).
      The "label" shows above the venue name; leave "" for none. */

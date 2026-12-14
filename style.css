@@ -101,7 +101,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   transition:transform 1.3s cubic-bezier(.6,.05,.3,1);
 }
 .env-monogram{
-  position:absolute;z-index:4;left:50%;top:46%;transform:translate(-50%,-50%);
+  position:absolute;z-index:4;left:50%;top:31%;transform:translate(-50%,-50%);
   font-family:"Great Vibes",cursive;line-height:1;
   font-size:min(2vw,9px);width:37em;height:30em;
   transition:opacity .7s ease .3s, transform 1.2s ease;
@@ -124,6 +124,15 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 #envelope.open .env-flap-top{transform:rotateX(180deg)}
 #envelope.open .env-monogram{opacity:0;transform:translate(-50%,-50%) scale(1.15)}
 #envelope.open .env-tap{opacity:0}
+/* peacock feather resting on the envelope where the flaps meet */
+.env-seal{position:absolute;z-index:5;left:50%;top:61%;height:min(30vh,240px);width:auto;
+  transform:translate(-50%,-50%) rotate(-14deg);pointer-events:none;
+  filter:drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+#envelope.open .env-seal{visibility:hidden}
+/* opening transition: the feather lifts off and flies toward the viewer */
+#envelope.fxmode.open{opacity:1;visibility:visible;transition:none}
+#envelope.fxmode.fade{opacity:0;transition:opacity .9s ease}
+.fx-feather{position:fixed;z-index:150;width:auto;pointer-events:none;will-change:transform,opacity,filter}
 #envelope.open{opacity:0;visibility:hidden}
 
 /* ============ PETALS & MUSIC ============ */
@@ -184,7 +193,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .cd-wrap.show{grid-template-rows:1fr;opacity:1;transform:none}
 .cd-inner{min-height:0;overflow:hidden;padding:0 10px;transition:padding .8s ease}
 .cd-wrap.show .cd-inner{padding:4px 10px 30px}
-.cd-label{font-family:var(--sans);font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.cd-line{font-family:var(--script);color:var(--terracotta);font-size:clamp(2.1rem,8.5vw,2.8rem);line-height:1.2;margin:6px 0 18px;padding:.1em .2em}
 .countdown{display:inline-flex;align-items:flex-start;gap:clamp(6px,2.5vw,16px);padding:18px 26px;border-radius:20px;background:#fff;box-shadow:0 14px 40px -18px rgba(184,89,64,.35)}
 .countdown div{display:flex;flex-direction:column;align-items:center;min-width:48px}
 .countdown b{font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,7vw,2.4rem);color:var(--terracotta);line-height:1}

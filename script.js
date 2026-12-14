@@ -17,6 +17,7 @@
   $("#noteSign").textContent = `— ${C.bride.name} & ${C.groom.name}`;
   $("#footNames").textContent = `${C.bride.name} & ${C.groom.name}`;
   $("#pollQ").textContent = C.pollQuestion;
+  if (C.countdownLine) $("#cdLine").textContent = C.countdownLine;
 
   // Hero icon: images/hero-icon.png if present, else a drawn kalasam
   const KALASH = `<svg viewBox="0 0 80 80" fill="none" stroke="#2e1810" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
@@ -170,19 +171,59 @@
   /* ================= ENVELOPE ================= */
   const env = $("#envelope");
   let opened = false;
+  // Opening transition: the feather on the envelope lifts off, sways, and flies toward the viewer.
+  // Returns when (ms) the envelope should fade, or 0 if the animation is skipped.
+  function featherFx() {
+    const seal = document.getElementById("envSeal");
+    if (!seal || !seal.complete || !seal.naturalWidth || !Element.prototype.animate ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+    const r = seal.getBoundingClientRect();
+    const f = document.createElement("img");
+    f.src = seal.src; f.alt = ""; f.className = "fx-feather";
+    const S = (y, sc, rot) => `translate(-50%,-50%) translate(0,${y}) scale(${sc}) rotate(${rot}deg)`;
+    Object.assign(f.style, {
+      left: (r.left + r.width / 2) + "px", top: (r.top + r.height / 2) + "px",
+      height: seal.offsetHeight + "px", transform: S("0", 1, -14),
+      filter: "drop-shadow(0 10px 12px rgba(0,0,0,.45))",
+    });
+    document.body.appendChild(f);
+    const frames = [
+      { transform: S("0", 1, -14), opacity: 1, filter: "blur(0)" },
+      { transform: S("-9vh", 1.12, 4), opacity: 1, filter: "blur(0)", offset: .32 },
+      { transform: S("-14vh", 1.35, -6), opacity: 1, filter: "blur(0)", offset: .52 },
+      { transform: S("-8vh", 7, 12), opacity: 0, filter: "blur(10px)" },
+    ];
+    setTimeout(() => {
+      f.animate(frames, { duration: 2400, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).onfinish = () => f.remove();
+    }, 500);
+    return 1800;
+  }
   function openInvite() {
     if (opened) return;
     opened = true;
-    env.classList.add("open");
     if (hasMusic) {
       audio.play().then(() => { mBtn.hidden = false; }).catch(() => { mBtn.hidden = false; mBtn.classList.add("muted"); });
     }
-    setTimeout(() => {
-      document.body.classList.remove("locked");
-      startPetals();
-      observeReveals();
-    }, 1300);
-    setTimeout(() => env.remove(), 2400);
+    const fadeAt = featherFx();
+    if (fadeAt) {
+      env.classList.add("fxmode", "open");
+      setTimeout(() => {
+        env.classList.add("fade");
+        document.body.classList.remove("locked");
+        startPetals();
+        observeReveals();
+      }, fadeAt);
+      setTimeout(() => env.remove(), fadeAt + 1100);
+    } else {
+      // simple fallback (reduced motion / very old browsers)
+      env.classList.add("open");
+      setTimeout(() => {
+        document.body.classList.remove("locked");
+        startPetals();
+        observeReveals();
+      }, 1300);
+      setTimeout(() => env.remove(), 2400);
+    }
   }
   env.addEventListener("click", openInvite);
   env.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openInvite(); });

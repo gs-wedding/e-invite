@@ -10,6 +10,7 @@ A single-page wedding invite: a tap-to-open envelope, scratch-to-reveal date, co
 | `images/venue.jpg`, `images/venue-2.jpg` | Venue photos (landscape, about 16:10). Optional: a card without a photo just hides the photo area. |
 | `images/rituals/*.svg` | Ritual illustrations. To use your own, add a jpg/png and point that ritual's `image` to it in `config.js` (portrait, about 5:6) |
 | `images/ganesha.mp4` | The animated Ganesha above the names (plays silently on a loop). To change it, upload a new file and update `heroIcon` / `heroIconSize` in `config.js`. `images/ganesha.svg` is the backup if the video can't play. |
+| `images/peacock-feather.webp` | The peacock feather on the opening envelope (also used in the opening animation). |
 | `images/share.jpg` | The WhatsApp link-preview image (1200×630). The preview only works once the site is live at https://gs-wedding.github.io/e-invite/ |
 | `music/song.mp3` | Background music. If it's missing, the music button simply hides. |
 | `rsvp-google-apps-script.gs` | Code for the RSVP Google Sheet. It goes into Google Apps Script, not into the website. |
