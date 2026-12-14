@@ -187,16 +187,18 @@
       filter: "drop-shadow(0 10px 12px rgba(0,0,0,.45))",
     });
     document.body.appendChild(f);
+    // lifts gently, then zooms toward the viewer (no blur) and disappears
     const frames = [
-      { transform: S("0", 1, -14), opacity: 1, filter: "blur(0)" },
-      { transform: S("-9vh", 1.12, 4), opacity: 1, filter: "blur(0)", offset: .32 },
-      { transform: S("-14vh", 1.35, -6), opacity: 1, filter: "blur(0)", offset: .52 },
-      { transform: S("-8vh", 7, 12), opacity: 0, filter: "blur(10px)" },
+      { transform: S("0", 1, -14), opacity: 1 },
+      { transform: S("-7vh", 1.12, -4), opacity: 1, offset: .25 },
+      { transform: S("-5vh", 2.6, 4), opacity: 1, offset: .6 },
+      { transform: S("-3vh", 4.4, 8), opacity: 1, offset: .82 },
+      { transform: S("-2vh", 5.4, 10), opacity: 0 },
     ];
     setTimeout(() => {
-      f.animate(frames, { duration: 2400, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" }).onfinish = () => f.remove();
-    }, 500);
-    return 1800;
+      f.animate(frames, { duration: 3800, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" }).onfinish = () => f.remove();
+    }, 700);
+    return 2950;   // keep the envelope until the feather has zoomed in close
   }
   function openInvite() {
     if (opened) return;
@@ -324,7 +326,7 @@
       if (clear / tot > 0.42) {
         done = true; c.classList.add("done");
         if (++revealed === 3) {
-          burst(60);
+          popper();
           setTimeout(() => { const w = $("#cdWrap"); w.classList.add("show"); w.setAttribute("aria-hidden", "false"); }, 500);
         }
       }
@@ -337,6 +339,18 @@
     document.fonts.ready.then(paint);
     addEventListener("resize", () => { if (!done) { g.globalCompositeOperation = "source-over"; paint(); } });
   });
+
+  /* ================= POPPER (canvas-confetti) ================= */
+  // A burst of confetti from the hearts once all three are scratched
+  function popper() {
+    const colors = ["#b85940", "#c9963e", "#e8c07a", "#f5e4c0", "#1d8b8c", "#d9877a"];
+    if (!window.confetti || matchMedia("(prefers-reduced-motion: reduce)").matches) { burst(60); return; }
+    const r = document.querySelector(".hearts").getBoundingClientRect();
+    const origin = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight };
+    confetti({ particleCount: 140, spread: 100, startVelocity: 42, origin, colors, ticks: 240, scalar: 1.05, zIndex: 60 });
+    setTimeout(() => confetti({ particleCount: 60, spread: 140, startVelocity: 28, origin, colors, shapes: ["circle"], ticks: 200, zIndex: 60 }), 180);
+    burst(30);
+  }
 
   /* ================= COUNTDOWN ================= */
   const pad = (n) => String(Math.max(0, n)).padStart(2, "0");

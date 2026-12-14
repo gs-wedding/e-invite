@@ -131,7 +131,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 #envelope.open .env-seal{visibility:hidden}
 /* opening transition: the feather lifts off and flies toward the viewer */
 #envelope.fxmode.open{opacity:1;visibility:visible;transition:none}
-#envelope.fxmode.fade{opacity:0;transition:opacity .9s ease}
+#envelope.fxmode.fade{opacity:0;transition:opacity .8s ease}
 .fx-feather{position:fixed;z-index:150;width:auto;pointer-events:none;will-change:transform,opacity,filter}
 #envelope.open{opacity:0;visibility:hidden}
 
