@@ -78,11 +78,16 @@
         <div class="heart-wrap"><div class="heart-val"><small>Month</small><b id="dMonth"></b></div><canvas class="scratch"></canvas></div>
         <div class="heart-wrap"><div class="heart-val"><small>Year</small><b id="dYear"></b></div><canvas class="scratch"></canvas></div>
       </div>
-      <div class="countdown reveal" id="countdown">
-        <div><b id="cdD">00</b><small>Days</small></div><i>:</i>
-        <div><b id="cdH">00</b><small>Hrs</small></div><i>:</i>
-        <div><b id="cdM">00</b><small>Mins</small></div><i>:</i>
-        <div><b id="cdS">00</b><small>Secs</small></div>
+      <div class="cd-wrap" id="cdWrap" aria-hidden="true">
+        <div class="cd-inner">
+          <p class="cd-label">Counting down to the big day</p>
+          <div class="countdown" id="countdown">
+            <div><b id="cdD">00</b><small>Days</small></div><i>:</i>
+            <div><b id="cdH">00</b><small>Hrs</small></div><i>:</i>
+            <div><b id="cdM">00</b><small>Mins</small></div><i>:</i>
+            <div><b id="cdS">00</b><small>Secs</small></div>
+          </div>
+        </div>
       </div>
     </section>
 
