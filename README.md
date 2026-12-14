@@ -9,8 +9,8 @@ A single-page wedding invite: a tap-to-open envelope, scratch-to-reveal date, co
 | `config.js` | **All the content.** Names, dates, venue, timeline, rituals, families, note, RSVP link, music path. This is usually the only file you edit. |
 | `images/venue.jpg`, `images/venue-2.jpg` | Venue photos (landscape, about 16:10). Optional: a card without a photo just hides the photo area. |
 | `images/rituals/*.svg` | Ritual illustrations. To use your own, add a jpg/png and point that ritual's `image` to it in `config.js` (portrait, about 5:6) |
-| `images/ganesha.svg` | The icon above the names. To use your own, add it and change `heroIcon` in `config.js`. |
-| `images/share.jpg` | Optional. The preview image when the link is shared on WhatsApp (1200×630) |
+| `images/ganesha.mp4` | The animated Ganesha above the names (plays silently on a loop). To change it, upload a new file and update `heroIcon` / `heroIconSize` in `config.js`. `images/ganesha.svg` is the backup if the video can't play. |
+| `images/share.jpg` | The WhatsApp link-preview image (1200×630). The preview only works once the site is live at https://gs-wedding.github.io/e-invite/ |
 | `music/song.mp3` | Background music. If it's missing, the music button simply hides. |
 | `rsvp-google-apps-script.gs` | Code for the RSVP Google Sheet. It goes into Google Apps Script, not into the website. |
 
@@ -27,7 +27,7 @@ To change anything later, open the file on GitHub, click the pencil icon, edit, 
 
 ## 2. Connect the RSVP form (about 5 minutes)
 
-1. Create a new Google Sheet (e.g. "Wedding RSVPs").
+1. Open your RSVP Google Sheet.
 2. **Extensions → Apps Script**. Delete what's there and paste in the contents of `rsvp-google-apps-script.gs`. Save.
 3. **Deploy → New deployment** → gear icon → **Web app**.
    - Execute as: **Me**
@@ -35,7 +35,7 @@ To change anything later, open the file on GitHub, click the pencil icon, edit, 
    - Click **Deploy**, then authorise with your Google account. Google will warn that the app isn't verified: choose **Advanced → Go to … (unsafe)**. It's your own script.
 4. Copy the **Web app URL** (it ends in `/exec`).
 5. Paste it into `config.js` → `rsvpEndpoint: "https://script.google.com/macros/s/…/exec"` and commit.
-6. Send a test RSVP. A row should appear in an "RSVPs" tab of the sheet.
+6. Send a test RSVP. A row should appear in a new "RSVPs" tab of the sheet, with a Yes/No column for each day. Delete the test row afterwards.
 
 If you edit the script later, use **Deploy → Manage deployments → Edit → New version**. Otherwise the URL keeps running the old code.
 

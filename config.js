@@ -17,6 +17,9 @@ window.INVITE = {
   // Initials shown on the envelope
   monogram: ["G", "S"],
 
+  // Text shown in the browser tab (keep it short; WhatsApp uses the full names separately)
+  tabTitle: "G & S · Wedding Invitation",
+
   // Line above the names
   blessing:
     "With the blessings of our families,<br>we joyfully invite you to celebrate<br>the sacred union of",
@@ -154,10 +157,21 @@ window.INVITE = {
      Paste your Google Apps Script web-app URL here (see README).
      Leave empty while testing: responses will only be logged in the browser. */
   rsvpEndpoint: "",
+
+  // Days guests can pick in the RSVP (each becomes a Yes/No column in the sheet).
+  // Keep the "key" values as they are: the Google Apps Script uses them.
+  rsvpDays: [
+    { key: "day1", date: "3 March", title: "Haldi Carnival & Sangeet", place: "Koodankulam" },
+    { key: "day2", date: "4 March", title: "Wedding & Reception", place: "Koodankulam" },
+    { key: "day3", date: "6 March", title: "Reception", place: "Tirunelveli" },
+  ],
   pollQuestion: "Who will get emotional first during the Mangalya Dharanam?",
 
-  /* ---------- Icon above the names (swap for your own png/svg) ---------- */
-  heroIcon: "images/ganesha.svg",
+  /* ---------- Icon above the names ----------
+     Can be .svg, .png, .jpg, .gif, or a video (.mp4/.webm), which loops silently.
+     heroIconSize is in pixels (default 70). */
+  heroIcon: "images/ganesha.mp4",
+  heroIconSize: 100,
 
   /* ---------- Music ----------
      Put an MP3 at music/song.mp3 (or change the path). */

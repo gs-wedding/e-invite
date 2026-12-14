@@ -1,11 +1,15 @@
 /**
  * RSVP receiver for the wedding invite.
- * Paste this into Extensions → Apps Script of a Google Sheet, then deploy as a Web App
- * (see README.md, "Connect the RSVP form").
+ * Paste this into Extensions → Apps Script of your RSVP Google Sheet, then deploy as a Web App
+ * (see README.md, "Connect the RSVP form"). It adds an "RSVPs" tab with one row per response.
  * This file is NOT used by the website itself — it lives in your Google account.
  */
 const SHEET_NAME = "RSVPs";
-const HEADERS = ["Submitted At", "Name", "Attending", "Guests", "Who cries first?", "Mood", "Message"];
+const HEADERS = [
+  "Submitted At", "Name", "Attending", "Guests",
+  "3 Mar · Haldi & Sangeet", "4 Mar · Wedding & Reception", "6 Mar · Tirunelveli Reception",
+  "Who cries first?", "Mood", "Message",
+];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -26,6 +30,9 @@ function doPost(e) {
       clean(p.name, 120),
       clean(p.attending, 40),
       clean(p.guests, 20),
+      clean(p.day1, 5),
+      clean(p.day2, 5),
+      clean(p.day3, 5),
       clean(p.guess, 40),
       clean(p.mood, 40),
       clean(p.message, 2000),

@@ -3,13 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Wedding Invitation</title>
+  <title>G &amp; S · Wedding Invitation</title>
   <meta name="claude:search" content="A scrolling wedding e-invitation for a South Indian wedding. Guests tap an olive envelope with a gold monogram, scratch hearts to reveal the date, see two venues, a three-day timeline, ritual cards and families, and send an RSVP. Cream, terracotta, gold and maroon with falling petals." />
-  <meta name="description" content="You're invited to our wedding" />
-  <meta property="og:title" content="You're invited to our wedding" />
-  <meta property="og:description" content="Tap to open your invitation" />
-  <meta property="og:image" content="images/share.jpg" />
+  <meta name="description" content="4 March 2027 · Tap to open your invitation" />
+  <!-- WhatsApp / social preview. The image URL must be the full live address. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gs-wedding.github.io/e-invite/" />
+  <meta property="og:title" content="Rajagowri &amp; Arunsivaram — Wedding Invitation" />
+  <meta property="og:description" content="4 March 2027 · Tap to open your invitation" />
+  <meta property="og:image" content="https://gs-wedding.github.io/e-invite/images/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#3f4a2c" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png" />
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
   <link rel="preload" href="fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
@@ -24,9 +34,9 @@
     <div class="env-flap env-flap-right"></div>
     <div class="env-flap env-flap-bottom"></div>
     <div class="env-monogram">
-      <span class="mono-a" id="monoA">A</span>
+      <span class="mono-a" id="monoA">G</span>
       <span class="mono-amp">&amp;</span>
-      <span class="mono-b" id="monoB">M</span>
+      <span class="mono-b" id="monoB">S</span>
     </div>
     <div class="env-tap">Tap to open</div>
   </div>
@@ -109,7 +119,15 @@
       <p class="eyebrow reveal">Traditions We Cherish</p>
       <h2 class="title reveal">The Rituals</h2>
       <div class="divider reveal"><span>★</span></div>
-      <div id="ritualList"></div>
+      <div class="carousel reveal">
+        <div class="car-track" id="ritualList" tabindex="0" aria-label="Rituals, swipe to see more"></div>
+        <div class="car-nav">
+          <button type="button" class="car-btn" id="carPrev" aria-label="Previous ritual">‹</button>
+          <div class="car-dots" id="carDots"></div>
+          <button type="button" class="car-btn" id="carNext" aria-label="Next ritual">›</button>
+        </div>
+        <p class="car-count" id="carCount"></p>
+      </div>
     </section>
 
     <!-- ============ FAMILIES ============ -->
@@ -157,7 +175,13 @@
           </div>
         </div>
 
-        <div class="card q reveal" id="qGuests">
+        <div class="card q reveal hide" id="qDays">
+          <h4>Which days will you join us?</h4>
+          <p class="sub">Tap all that apply</p>
+          <div class="day-list" id="dayList"></div>
+        </div>
+
+        <div class="card q reveal hide" id="qGuests">
           <h4>Number of Guests</h4>
           <p class="sub">Including yourself</p>
           <div class="select">

@@ -6,7 +6,7 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   /* ================= FILL CONTENT ================= */
-  document.title = `${C.bride.name} & ${C.groom.name} — Wedding Invitation`;
+  document.title = C.tabTitle || "Wedding Invitation";
   $("#monoA").textContent = C.monogram[0];
   $("#monoB").textContent = C.monogram[1];
   $("#blessing").innerHTML = C.blessing;
@@ -29,11 +29,27 @@
     <path d="M24 50h32M23 56h34" stroke-dasharray="1.5 2.5"/>
     <circle cx="40" cy="53" r="3.2"/><path d="M33 73h14l-2 4H35z"/>
   </svg>`;
-  const icon = new Image();
-  icon.alt = "";
-  icon.onload = () => { $("#heroIcon").innerHTML = ""; $("#heroIcon").appendChild(icon); };
-  icon.onerror = () => { $("#heroIcon").innerHTML = KALASH; };
-  icon.src = C.heroIcon || "images/ganesha.svg";
+  const iconSrc = C.heroIcon || "images/ganesha.svg";
+  const isVideo = /\.(mp4|webm|mov)$/i.test(iconSrc);
+  // Videos (e.g. an animated GIF saved as MP4) play silently on loop
+  const icon = isVideo ? document.createElement("video") : new Image();
+  if (isVideo) {
+    Object.assign(icon, { muted: true, loop: true, autoplay: true, playsInline: true });
+    icon.setAttribute("muted", ""); icon.setAttribute("playsinline", "");
+    icon.addEventListener("loadeddata", () => { $("#heroIcon").innerHTML = ""; $("#heroIcon").appendChild(icon); icon.play().catch(() => {}); }, { once: true });
+  } else {
+    icon.alt = "";
+    icon.onload = () => { $("#heroIcon").innerHTML = ""; $("#heroIcon").appendChild(icon); };
+  }
+  icon.onerror = () => {
+    // fall back to the line-art Ganesha, then to the drawn kalasam
+    const fb = new Image(); fb.alt = "";
+    fb.onload = () => { $("#heroIcon").innerHTML = ""; $("#heroIcon").appendChild(fb); };
+    fb.onerror = () => { $("#heroIcon").innerHTML = KALASH; };
+    fb.src = "images/ganesha.svg";
+  };
+  icon.src = iconSrc;
+  if (C.heroIconSize) $("#heroIcon").style.height = C.heroIconSize + "px";
 
   // Date
   const wd = new Date(C.weddingDateTime);
@@ -76,19 +92,56 @@
 
   // Rituals
   $("#ritualList").innerHTML = C.rituals.map((r, i) => `
-    <article class="ritual reveal">
+    <article class="ritual">
       <div class="ritual-img" data-n="${i}"><span class="ritual-ph">${esc(r.title[0])}</span></div>
       <h3>${esc(r.title)}</h3>
       <p>${esc(r.text)}</p>
-      <hr />
     </article>`).join("");
   $$(".ritual-img").forEach((box) => {
     const im = new Image();
     im.alt = "";
-    im.loading = "lazy";
     im.onload = () => { box.innerHTML = ""; box.appendChild(im); };
     im.src = C.rituals[box.dataset.n].image || "";
   });
+
+  // Carousel controls
+  const track = $("#ritualList");
+  const slides = $$(".ritual", track);
+  const dotsBox = $("#carDots");
+  dotsBox.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Ritual ${i + 1}"></button>`).join("");
+  const dots = $$("button", dotsBox);
+  let cur = -1;
+  const goTo = (i) => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    const sl = slides[i];
+    track.scrollTo({ left: sl.offsetLeft - (track.clientWidth - sl.offsetWidth) / 2, behavior: "smooth" });
+  };
+  const setCur = (i) => {
+    if (i === cur) return;
+    cur = i;
+    slides.forEach((sl, k) => sl.classList.toggle("cur", k === i));
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+    $("#carPrev").disabled = i === 0;
+    $("#carNext").disabled = i === slides.length - 1;
+    $("#carCount").textContent = `${i + 1} / ${slides.length} · swipe to explore`;
+  };
+  const nearest = () => {
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = 0, bd = Infinity;
+    slides.forEach((sl, k) => { const d = Math.abs(sl.offsetLeft + sl.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = k; } });
+    return best;
+  };
+  let raf = 0;
+  track.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setCur(nearest())); }, { passive: true });
+  $("#carPrev").addEventListener("click", () => goTo(cur - 1));
+  $("#carNext").addEventListener("click", () => goTo(cur + 1));
+  dots.forEach((d, k) => d.addEventListener("click", () => goTo(k)));
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); goTo(cur + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goTo(cur - 1); }
+  });
+  slides.forEach((sl, k) => sl.addEventListener("click", () => { if (k !== cur) goTo(k); }));
+  setCur(0);
 
   // Families
   const fam = (list) => list.map((n) => (n ? `<p class="m">${esc(n)}</p>` : `<div class="gap"></div>`)).join("");
@@ -268,15 +321,27 @@
   /* ================= RSVP ================= */
   const form = $("#rsvpForm");
   const answers = {};
+  const days = C.rsvpDays || [];
+  $("#dayList").innerHTML = days.map((d) => `
+    <button type="button" class="day-opt" data-key="${esc(d.key)}" aria-pressed="false">
+      <span class="bx">✓</span>
+      <span><b>${esc(d.date)}</b><span class="tt">${esc(d.title)}</span><small>${esc(d.place)}</small></span>
+    </button>`).join("");
+  $$(".day-opt").forEach((b) => b.addEventListener("click", () => {
+    const on = b.classList.toggle("on");
+    b.setAttribute("aria-pressed", on);
+  }));
+  if (!days.length) $("#qDays").remove();
+  const showAcceptQs = (show) => {
+    ["#qDays", "#qGuests"].forEach((id) => { const el = $(id); if (el) { el.classList.toggle("hide", !show); el.classList.add("in"); } });
+  };
   $$("[data-field]").forEach((grp) => {
     grp.addEventListener("click", (e) => {
       const b = e.target.closest("[data-value]");
       if (!b) return;
       $$("[data-value]", grp).forEach((x) => x.classList.toggle("on", x === b));
       answers[grp.dataset.field] = b.dataset.value;
-      if (grp.dataset.field === "attending") {
-        $("#qGuests").classList.toggle("hide", b.dataset.value === "Regrettably Decline");
-      }
+      if (grp.dataset.field === "attending") showAcceptQs(b.dataset.value === "Joyfully Accept");
     });
   });
 
@@ -288,17 +353,21 @@
     err.textContent = "";
     if (!name) { err.textContent = "Please tell us your name."; $("#gName").focus(); return; }
     if (!answers.attending) { err.textContent = "Please let us know if you can join us."; return; }
-    if (answers.attending === "Joyfully Accept" && !guests) { err.textContent = "Please select the number of guests."; return; }
+    const accepting = answers.attending === "Joyfully Accept";
+    const picked = $$(".day-opt.on").map((b) => b.dataset.key);
+    if (accepting && days.length && !picked.length) { err.textContent = "Please pick the day(s) you'll join us."; return; }
+    if (accepting && !guests) { err.textContent = "Please select the number of guests."; return; }
 
     const data = {
       name,
       attending: answers.attending,
-      guests: answers.attending === "Joyfully Accept" ? guests : "0",
+      guests: accepting ? guests : "0",
       guess: answers.guess || "",
       mood: answers.mood || "",
       message: $("#gMsg").value.trim(),
       submittedAt: new Date().toISOString(),
     };
+    days.forEach((d) => { data[d.key] = accepting && picked.includes(d.key) ? "Yes" : "No"; });
 
     const btn = $("#sendBtn");
     btn.disabled = true; btn.textContent = "Sending…";
@@ -315,7 +384,8 @@
       form.reset();
       $$(".on", form).forEach((x) => x.classList.remove("on"));
       for (const k in answers) delete answers[k];
-      $("#qGuests").classList.remove("hide");
+      $$(".day-opt").forEach((b) => { b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); });
+      showAcceptQs(false);
       burst(40);
     } catch (x) {
       err.textContent = "Something went wrong. Please check your connection and try again.";
