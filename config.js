@@ -74,7 +74,7 @@ window.INVITE = {
         { time: "6:40", ampm: "AM", title: "Kasi Yatra", sub: "The Pilgrim's Detour" },
         { time: "7:30", ampm: "AM", title: "Muhurtham", sub: "The Sacred Knot" },
         { time: "12:00", ampm: "PM", title: "Reception", sub: "Blessings & Lunch" },
-        { time: "4:30", ampm: "PM", title: "Nalangu", sub: "Games" },
+        { time: "5:30", ampm: "PM", title: "Nalangu", sub: "Games" },
       ],
     },
     {
